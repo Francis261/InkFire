@@ -1,0 +1,6 @@
+{
+  "name": "Inkfire",
+  "description": "Fast-paced 2D stickman arena shooter with articulated physics, twin-stick controls, four weapons, and wave combat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
