@@ -41,16 +41,14 @@ fun computeViewportTransform(
     canvasWidth: Float,
     canvasHeight: Float,
 ): ViewportTransform {
-    // Fit the full vertical arena cleanly on both portrait phones and wide tablets,
-    // centering camera horizontally around the player while clamping inside arena edges.
+    // Fit the full vertical arena cleanly on landscape phones and wide tablets so
+    // upper sniper balconies and the top bridge stay visible even on 20:9 displays.
     val heightScale = canvasHeight / (engine.worldHeight + 40f)
-    val minWidthScale = canvasWidth / engine.worldWidth
-    val scale = maxOf(heightScale, minWidthScale * 1.0f).coerceAtLeast(0.35f)
-    // On tall portrait screens, zoom slightly out so player has generous sightlines left/right
-    val effectiveScale = if (canvasHeight > canvasWidth * 1.15f) {
+    val isPortrait = canvasHeight > canvasWidth * 1.15f
+    val effectiveScale = if (isPortrait) {
         (canvasWidth / 760f).coerceAtMost(heightScale)
     } else {
-        scale
+        heightScale.coerceAtLeast(0.35f)
     }
 
     val visibleWorldW = canvasWidth / effectiveScale
@@ -63,8 +61,8 @@ fun computeViewportTransform(
     }
 
     val offsetX = canvasWidth * 0.5f - (clampedCamX * effectiveScale) + engine.shakeOffsetX * effectiveScale
-    // Anchor floor slightly above the bottom controls zone on portrait screens
-    val groundAnchorRatio = if (canvasHeight > canvasWidth * 1.15f) 0.72f else 0.90f
+    // Anchor floor slightly above the bottom controls zone on landscape and portrait screens
+    val groundAnchorRatio = if (isPortrait) 0.72f else 0.87f
     val offsetY = canvasHeight * groundAnchorRatio - (engine.groundY * effectiveScale) + engine.shakeOffsetY * effectiveScale
 
     return ViewportTransform(effectiveScale, offsetX, offsetY)
@@ -95,6 +93,18 @@ fun DrawScope.drawArenaScene(
                 center = Offset(e.x, e.y),
             )
         }
+
+        // Extended outer rooftop slab so ultra-wide landscape displays have no empty side gaps
+        drawRect(
+            color = palette.platformBody,
+            topLeft = Offset(-900f, engine.groundY),
+            size = Size(engine.worldWidth + 1800f, 360f),
+        )
+        drawRect(
+            color = palette.platformTop,
+            topLeft = Offset(-900f, engine.groundY),
+            size = Size(engine.worldWidth + 1800f, 6f),
+        )
 
         // Subtle arena boundary pillars
         drawRect(

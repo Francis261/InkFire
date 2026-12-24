@@ -66,7 +66,7 @@ fun TitleMenuOverlay(
         modifier = modifier
             .fillMaxSize()
             .safeDrawingPadding()
-            .padding(24.dp),
+            .padding(horizontal = 24.dp, vertical = 14.dp),
     ) {
         // Top-right quick theme & sound switches
         Row(
@@ -131,11 +131,11 @@ fun TitleMenuOverlay(
             }
         }
 
-        // Hero title floating in upper-middle space so the live stickman shines below
+        // Hero title floating high so the center live stickman arena stays unobstructed in landscape
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 86.dp),
+                .padding(top = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -144,7 +144,7 @@ fun TitleMenuOverlay(
                 color = palette.accentCyan,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = stringResource(R.string.app_name).uppercase(),
                 style = MaterialTheme.typography.displayLarge,
@@ -153,73 +153,76 @@ fun TitleMenuOverlay(
             )
             Box(
                 modifier = Modifier
-                    .padding(top = 6.dp)
+                    .padding(top = 4.dp)
                     .size(width = 76.dp, height = 4.dp)
                     .clip(RoundedCornerShape(2.dp))
                     .background(palette.scarf),
             )
         }
 
-        // Bottom CTA cluster
+        // Compact horizontal bottom CTA bar designed for landscape height
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .widthIn(max = 360.dp)
+                .widthIn(max = 560.dp)
                 .fillMaxWidth()
-                .padding(bottom = 18.dp),
+                .padding(bottom = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Button(
-                onClick = onPlay,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = palette.scarf,
-                    contentColor = Color.White,
-                ),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(58.dp)
-                    .testTag("play_button"),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(26.dp),
-                )
-                Spacer(modifier = Modifier.size(8.dp))
-                Text(
-                    text = stringResource(R.string.action_play),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }
-
             Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 OutlinedButton(
                     onClick = onToggleTheme,
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, palette.controlStroke),
                     modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
+                        .weight(0.9f)
+                        .height(52.dp)
                         .testTag("theme_chip"),
                 ) {
                     Text(
                         text = if (themeMode == ArenaThemeMode.NOIR) stringResource(R.string.label_theme_noir) else stringResource(R.string.label_theme_paper),
                         style = MaterialTheme.typography.labelLarge,
                         color = palette.textPrimary,
+                        maxLines = 1,
                     )
                 }
+
+                Button(
+                    onClick = onPlay,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.scarf,
+                        contentColor = Color.White,
+                    ),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .weight(1.45f)
+                        .height(54.dp)
+                        .testTag("play_button"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(26.dp),
+                    )
+                    Spacer(modifier = Modifier.size(8.dp))
+                    Text(
+                        text = stringResource(R.string.action_play),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                }
+
                 OutlinedButton(
                     onClick = onToggleAim,
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, palette.controlStroke),
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp)
+                        .height(52.dp)
                         .testTag("aim_chip"),
                 ) {
                     Text(
@@ -262,7 +265,7 @@ fun PauseOverlay(
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.56f))
             .safeDrawingPadding()
-            .padding(24.dp),
+            .padding(horizontal = 24.dp, vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
@@ -270,11 +273,11 @@ fun PauseOverlay(
             color = palette.surfaceElevated,
             border = BorderStroke(1.dp, palette.controlStroke.copy(alpha = 0.6f)),
             modifier = Modifier
-                .widthIn(max = 360.dp)
+                .widthIn(max = 520.dp)
                 .fillMaxWidth(),
         ) {
             Column(
-                modifier = Modifier.padding(22.dp),
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -284,8 +287,11 @@ fun PauseOverlay(
                     color = palette.textPrimary,
                 )
 
-                // Settings grid
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Single-row 4-column settings strip tuned for landscape width
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     SettingToggleTile(
                         label = stringResource(R.string.label_settings_sound),
                         value = if (soundEnabled) stringResource(R.string.label_on) else stringResource(R.string.label_off),
@@ -302,8 +308,6 @@ fun PauseOverlay(
                         testTag = "pause_haptics_toggle",
                         modifier = Modifier.weight(1f),
                     )
-                }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SettingToggleTile(
                         label = stringResource(R.string.label_settings_theme),
                         value = if (themeMode == ArenaThemeMode.NOIR) stringResource(R.string.label_theme_noir) else stringResource(R.string.label_theme_paper),
@@ -322,41 +326,43 @@ fun PauseOverlay(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Button(
-                    onClick = onResume,
-                    colors = ButtonDefaults.buttonColors(containerColor = palette.scarf, contentColor = Color.White),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("resume_button"),
+                // Single-row actions so the pause sheet stays compact vertically
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(stringResource(R.string.action_resume), style = MaterialTheme.typography.titleMedium)
-                }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = onRestart,
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, palette.controlStroke),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .testTag("pause_restart_button"),
-                    ) {
-                        Text(stringResource(R.string.action_restart), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
-                    }
                     OutlinedButton(
                         onClick = onQuitMenu,
                         shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, palette.controlStroke),
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
+                            .height(50.dp)
                             .testTag("pause_menu_button"),
                     ) {
                         Text(stringResource(R.string.action_menu), style = MaterialTheme.typography.labelLarge, color = palette.textSecondary)
+                    }
+                    OutlinedButton(
+                        onClick = onRestart,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, palette.controlStroke),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp)
+                            .testTag("pause_restart_button"),
+                    ) {
+                        Text(stringResource(R.string.action_restart), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                    }
+                    Button(
+                        onClick = onResume,
+                        colors = ButtonDefaults.buttonColors(containerColor = palette.scarf, contentColor = Color.White),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1.4f)
+                            .height(50.dp)
+                            .testTag("resume_button"),
+                    ) {
+                        Text(stringResource(R.string.action_resume), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -377,7 +383,7 @@ fun GameOverOverlay(
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.62f))
             .safeDrawingPadding()
-            .padding(24.dp),
+            .padding(horizontal = 24.dp, vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
@@ -385,88 +391,111 @@ fun GameOverOverlay(
             color = palette.surfaceElevated,
             border = BorderStroke(1.5.dp, palette.accentPrimary.copy(alpha = 0.6f)),
             modifier = Modifier
-                .widthIn(max = 380.dp)
+                .widthIn(max = 580.dp)
                 .fillMaxWidth(),
         ) {
             Column(
-                modifier = Modifier.padding(24.dp),
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.label_game_over),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = palette.accentPrimary,
-                )
-
-                if (hud.isNewBest) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(palette.accentGold.copy(alpha = 0.2f))
-                            .border(1.dp, palette.accentGold, RoundedCornerShape(6.dp))
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.label_new_best),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = palette.accentGold,
-                        )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.label_game_over),
+                        style = MaterialTheme.typography.displayMedium,
+                        color = palette.accentPrimary,
+                    )
+                    if (hud.isNewBest) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(palette.accentGold.copy(alpha = 0.2f))
+                                .border(1.dp, palette.accentGold, RoundedCornerShape(6.dp))
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.label_new_best),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = palette.accentGold,
+                            )
+                        }
                     }
                 }
 
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(R.string.label_score),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.textSecondary,
-                    )
-                    Text(
-                        text = "${hud.score}",
-                        style = MaterialTheme.typography.displayMedium,
-                        color = palette.textPrimary,
-                    )
-                    Text(
-                        text = "${stringResource(R.string.label_best)} ${hud.bestScore}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.accentGold,
-                    )
+                // Balanced landscape stats row: Score on left, 4 stat tiles on right
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(palette.surface)
+                            .border(1.dp, palette.controlStroke.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.label_score),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.textSecondary,
+                        )
+                        Text(
+                            text = "${hud.score}",
+                            style = MaterialTheme.typography.displayMedium,
+                            color = palette.textPrimary,
+                        )
+                        Text(
+                            text = "${stringResource(R.string.label_best)} ${hud.bestScore}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.accentGold,
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        StatTile(stringResource(R.string.label_wave), "${hud.wave}", Modifier.weight(1f))
+                        StatTile(stringResource(R.string.label_kills), "${hud.kills}", Modifier.weight(1f))
+                        StatTile(stringResource(R.string.label_headshots), "${hud.headshots}", Modifier.weight(1f))
+                        StatTile(stringResource(R.string.label_accuracy), "${hud.accuracyPercent}%", Modifier.weight(1f))
+                    }
                 }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    StatTile(stringResource(R.string.label_wave), "${hud.wave}", Modifier.weight(1f))
-                    StatTile(stringResource(R.string.label_kills), "${hud.kills}", Modifier.weight(1f))
-                    StatTile(stringResource(R.string.label_headshots), "${hud.headshots}", Modifier.weight(1f))
-                    StatTile(stringResource(R.string.label_accuracy), "${hud.accuracyPercent}%", Modifier.weight(1f))
-                }
+                    OutlinedButton(
+                        onClick = onMenu,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, palette.controlStroke),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp)
+                            .testTag("gameover_menu_button"),
+                    ) {
+                        Text(stringResource(R.string.action_menu), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                    }
 
-                Button(
-                    onClick = onRetry,
-                    colors = ButtonDefaults.buttonColors(containerColor = palette.scarf, contentColor = Color.White),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp)
-                        .testTag("retry_button"),
-                ) {
-                    Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(22.dp))
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(stringResource(R.string.action_retry), style = MaterialTheme.typography.titleMedium)
-                }
-
-                OutlinedButton(
-                    onClick = onMenu,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, palette.controlStroke),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .testTag("gameover_menu_button"),
-                ) {
-                    Text(stringResource(R.string.action_menu), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                    Button(
+                        onClick = onRetry,
+                        colors = ButtonDefaults.buttonColors(containerColor = palette.scarf, contentColor = Color.White),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1.6f)
+                            .height(50.dp)
+                            .testTag("retry_button"),
+                    ) {
+                        Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(22.dp))
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text(stringResource(R.string.action_retry), style = MaterialTheme.typography.titleMedium)
+                    }
                 }
             }
         }

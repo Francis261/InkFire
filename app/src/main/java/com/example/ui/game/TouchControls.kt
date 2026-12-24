@@ -12,12 +12,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -66,64 +70,58 @@ fun GameControlsOverlay(
     onSelectWeapon: (WeaponType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Bottom,
     ) {
-        // Weapon selector bar
+        // Left: Virtual movement joystick
+        VirtualJoystick(
+            size = 108.dp,
+            isAimStick = false,
+            contentDesc = stringResource(R.string.cd_move_stick),
+            testTag = "move_joystick",
+            onVectorChange = { x, y, _ -> onMoveChange(x, y) },
+        )
+
+        // Center: Low-profile weapon selector strip tucked along the bottom edge
         WeaponSelectorStrip(
             activeWeapon = activeWeapon,
             ammoByWeapon = ammoByWeapon,
             onSelectWeapon = onSelectWeapon,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         )
 
-        // Bottom dual thumb controls
+        // Right: Jump & Dash stacked beside the Aim/Fire joystick
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
-            // Left: Virtual movement joystick
-            VirtualJoystick(
-                size = 116.dp,
-                isAimStick = false,
-                contentDesc = stringResource(R.string.cd_move_stick),
-                testTag = "move_joystick",
-                onVectorChange = { x, y, _ -> onMoveChange(x, y) },
-            )
-
-            // Center-right compact action buttons (Jump & Dash) + Aim/Fire joystick
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.Bottom,
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    DashButton(
-                        readyProgress = dashReadyProgress,
-                        onDash = onDash,
-                    )
-                    JumpButton(onJump = onJump)
-                }
-
-                // Right: Aim & Fire stick (also works as tap-hold auto-target trigger on Smart Aim)
-                VirtualJoystick(
-                    size = 116.dp,
-                    isAimStick = true,
-                    contentDesc = stringResource(R.string.cd_aim_stick),
-                    testTag = "aim_joystick",
-                    onVectorChange = { x, y, active ->
-                        onAimChange(x, y, active && hypot(x, y) > 0.22f)
-                        onFirePressed(active)
-                    },
+                DashButton(
+                    readyProgress = dashReadyProgress,
+                    onDash = onDash,
                 )
+                JumpButton(onJump = onJump)
             }
+
+            // Right: Aim & Fire stick (also works as tap-hold auto-target trigger on Smart Aim)
+            VirtualJoystick(
+                size = 108.dp,
+                isAimStick = true,
+                contentDesc = stringResource(R.string.cd_aim_stick),
+                testTag = "aim_joystick",
+                onVectorChange = { x, y, active ->
+                    onAimChange(x, y, active && hypot(x, y) > 0.22f)
+                    onFirePressed(active)
+                },
+            )
         }
     }
 }
